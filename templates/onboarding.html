@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Client onboarding | Global Key Partners</title>
+  <link rel="icon" type="image/png" href="/assets/images/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Inter:wght@400;500;600&display=swap">
+  <style>
+    :root { --navy:#16305A; --navy-dark:#0F2244; --paper:#FBFAF5; --ink:#1A1F2B; --ink-mid:#3A4150; --ink-soft:#5B6270; --line:#E3E0D6; --line-soft:#EEECE4; --field:#CFCBBF; --ok-bg:#E8F1EC; --ok:#24563F; --err-bg:#FBECEA; --err:#8A2A1F; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:Inter, system-ui, sans-serif; font-size:15px; line-height:1.55; }
+    a { color:var(--navy); } a:hover { color:var(--navy-dark); }
+    button { font-family:inherit; cursor:pointer; }
+    .wrap { min-height:100vh; display:flex; flex-wrap:wrap; }
+    aside { flex:1 1 280px; max-width:340px; background:var(--navy); color:var(--paper); padding:40px 32px; display:flex; flex-direction:column; gap:40px; }
+    aside img { width:200px; height:auto; display:block; }
+    .side-title { font-family:Marcellus, serif; font-size:22px; letter-spacing:.04em; }
+    .side-name { font-size:13px; color:#C9D2E3; margin-top:6px; }
+    nav { display:flex; flex-direction:column; gap:4px; }
+    .step { display:flex; align-items:center; gap:14px; min-height:52px; padding:8px 12px; border-radius:8px; }
+    .step.cur { background:rgba(251,250,245,.10); }
+    .dot { width:28px; height:28px; flex:none; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; border:1.5px solid #6F83A8; }
+    .step.cur .dot { border-color:var(--paper); }
+    .step.done .dot { border-color:var(--paper); background:var(--paper); color:var(--navy); }
+    .step-label { font-weight:600; font-size:14px; } .step-sub { font-size:12px; color:#C9D2E3; }
+    .lock { margin-top:auto; font-size:12px; color:#C9D2E3; display:flex; gap:10px; align-items:flex-start; }
+    main { flex:999 1 560px; min-width:0; padding:56px clamp(24px, 6vw, 96px); }
+    .col { max-width:680px; display:flex; flex-direction:column; gap:28px; }
+    .progress { font-size:12px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft); }
+    h1 { margin:0; font-family:Marcellus, serif; font-weight:400; font-size:clamp(32px, 4vw, 42px); line-height:1.15; color:var(--navy); }
+    .lead { margin:8px 0 0; font-size:17px; color:var(--ink-mid); }
+    section { display:flex; flex-direction:column; gap:12px; }
+    .q { font-weight:600; }
+    .pair { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
+    .chips { display:flex; flex-wrap:wrap; gap:8px; }
+    .opt { min-height:44px; padding:0 16px; border-radius:999px; border:1.5px solid var(--navy); background:#fff; color:var(--navy); font-weight:500; font-size:14px; }
+    .opt.big { min-height:56px; border-radius:10px; font-size:15px; }
+    .opt[aria-pressed="true"] { background:var(--navy); color:var(--paper); }
+    label.field { display:flex; flex-direction:column; gap:6px; font-size:14px; color:var(--ink-mid); }
+    input[type=text], input[type=email] { min-height:48px; padding:0 14px; border:1px solid var(--field); border-radius:10px; font-size:15px; font-family:inherit; background:#fff; color:var(--ink); }
+    .fields { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+    .primary { min-height:52px; padding:0 32px; border:0; border-radius:10px; background:var(--navy); color:var(--paper); font-size:15px; font-weight:600; }
+    .primary:disabled { background:#9AA3B5; cursor:not-allowed; }
+    .ghost { min-height:52px; padding:0 20px; border:0; background:none; color:var(--ink-soft); font-size:14px; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .card { border:1px solid var(--line); border-radius:14px; background:#fff; padding:28px; display:flex; flex-direction:column; gap:20px; }
+    .need { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; }
+    .need > div { display:flex; gap:12px; align-items:flex-start; }
+    .need small { display:block; font-size:13px; color:var(--ink-soft); }
+    .note { font-size:13px; color:var(--ink-soft); }
+    .ok { display:flex; align-items:center; gap:10px; padding:12px 16px; border-radius:8px; background:var(--ok-bg); color:var(--ok); font-weight:600; font-size:14px; }
+    .err { padding:12px 16px; border-radius:8px; background:var(--err-bg); color:var(--err); font-size:14px; }
+    .terms { border:1px solid var(--line); border-radius:12px; background:#fff; padding:8px 22px; }
+    .terms > div { display:grid; grid-template-columns:130px minmax(0,1fr); gap:16px; padding:12px 0; border-bottom:1px solid var(--line-soft); }
+    .terms > div:last-child { border-bottom:0; }
+    .terms b { font-weight:600; } .terms span { color:var(--ink-mid); }
+    .agree { display:flex; gap:12px; align-items:flex-start; cursor:pointer; }
+    .agree input { width:20px; height:20px; margin-top:2px; accent-color:var(--navy); flex:none; }
+    .done-mark { width:64px; height:64px; border-radius:50%; background:var(--ok-bg); display:flex; align-items:center; justify-content:center; }
+    .sign { font-size:14px; color:var(--ink-soft); margin:0; }
+    [hidden] { display:none !important; }
+    @media (max-width:720px) {
+      aside { max-width:none; padding:28px 24px; gap:24px; }
+      nav, .lock { display:none; }
+      main { padding:32px 24px 48px; }
+      .fields, .need { grid-template-columns:1fr; }
+      .terms > div { grid-template-columns:1fr; gap:4px; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <aside>
+    <img src="/assets/images/logo-white.png" alt="Global Key Partners" width="200" height="126">
+    <div>
+      <div class="side-title">Client onboarding</div>
+      <div class="side-name" id="side-name"></div>
+    </div>
+    <nav aria-label="Onboarding steps">
+      <div class="step" data-step="0"><span class="dot">1</span><span><span class="step-label">A few questions</span><br><span class="step-sub">Three quick answers</span></span></div>
+      <div class="step" data-step="1"><span class="dot">2</span><span><span class="step-label">Identity</span><br><span class="step-sub">Passport and selfie, once</span></span></div>
+      <div class="step" data-step="2"><span class="dot">3</span><span><span class="step-label">Our terms</span><br><span class="step-sub">Review and accept</span></span></div>
+    </nav>
+    <div class="lock">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C9D2E3" stroke-width="1.6" aria-hidden="true" style="flex:none;margin-top:2px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <span>This link is personal. Your data is transmitted encrypted and used only for your client file. <a href="/privacy-policy/" style="color:#C9D2E3">Privacy policy</a></span>
+    </div>
+  </aside>
+
+  <main>
+    <div class="col">
+      <div class="progress" id="progress">Step 1 of 3</div>
+
+      <!-- Step 1: questions -->
+      <div class="col" data-panel="0">
+        <div>
+          <h1 id="welcome">Welcome</h1>
+          <p class="lead">Three short steps, about three minutes. No app, no account.</p>
+        </div>
+
+        <section id="contact-fields" hidden>
+          <div class="q">Your details</div>
+          <div class="fields">
+            <label class="field">Full name<input type="text" id="f-name" autocomplete="name"></label>
+            <label class="field">Email<input type="email" id="f-email" autocomplete="email"></label>
+          </div>
+        </section>
+
+        <section>
+          <div class="q">Whose funds are involved?</div>
+          <div class="pair" data-group="funds">
+            <button type="button" class="opt big" data-value="Own funds" aria-pressed="false">My own</button>
+            <button type="button" class="opt big" data-value="On behalf of someone else" aria-pressed="false">Someone else's</button>
+          </div>
+          <label class="field" id="bo-field" hidden>Whose? (full name of the person or company)<input type="text" id="f-bo"></label>
+        </section>
+
+        <section>
+          <div class="q">Where do they mainly come from?</div>
+          <div class="chips" data-group="source">
+            <button type="button" class="opt" data-value="Business sale" aria-pressed="false">Business sale</button>
+            <button type="button" class="opt" data-value="Investments" aria-pressed="false">Investments</button>
+            <button type="button" class="opt" data-value="Inheritance" aria-pressed="false">Inheritance</button>
+            <button type="button" class="opt" data-value="Salary and bonus" aria-pressed="false">Salary and bonus</button>
+            <button type="button" class="opt" data-value="Other" aria-pressed="false">Other</button>
+          </div>
+          <label class="field" id="other-field" hidden>Please describe briefly<input type="text" id="f-other"></label>
+        </section>
+
+        <section>
+          <div class="q">Do you, or a close family member, hold or have held a prominent public office?</div>
+          <div class="chips" data-group="pep">
+            <button type="button" class="opt" data-value="No" aria-pressed="false" style="min-width:96px">No</button>
+            <button type="button" class="opt" data-value="Yes" aria-pressed="false" style="min-width:96px">Yes</button>
+          </div>
+          <label class="field" id="pep-field" hidden>Which office, and who holds it?<input type="text" id="f-pep"></label>
+        </section>
+
+        <div class="err" id="err-0" hidden></div>
+        <div><button type="button" class="primary" id="next-0">Continue</button></div>
+      </div>
+
+      <!-- Step 2: identity -->
+      <div class="col" data-panel="1" hidden>
+        <div>
+          <h1>Confirm your identity</h1>
+          <p class="lead">Once only, in your browser, through our verification partner Stripe. About one minute.</p>
+        </div>
+        <div class="card">
+          <div class="need">
+            <div>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#16305A" stroke-width="1.5" aria-hidden="true" style="flex:none"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.5"/><path d="M14 10h4M14 14h4"/></svg>
+              <div><div class="q">Your passport or ID card</div><small>One photo of the photo page</small></div>
+            </div>
+            <div>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#16305A" stroke-width="1.5" aria-hidden="true" style="flex:none"><circle cx="12" cy="9" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+              <div><div class="q">A quick selfie</div><small>To match your face to the document</small></div>
+            </div>
+          </div>
+          <div class="actions">
+            <a class="primary" id="start-id" href="{{ stripe_link }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Start</a>
+            <span class="note">Opens in a new window. On a computer, you can switch to your phone with a QR code.</span>
+          </div>
+          <div class="note" id="id-hint" hidden>When you have finished in the verification window, come back to this page and continue.</div>
+        </div>
+        <div class="actions">
+          <button type="button" class="primary" id="next-1" disabled>I have completed the check</button>
+          <button type="button" class="ghost" data-back="0">Back</button>
+        </div>
+      </div>
+
+      <!-- Step 3: terms -->
+      <div class="col" data-panel="2" hidden>
+        <div>
+          <h1>Our terms</h1>
+          <p class="lead">Every new client accepts a one-off onboarding fee of CHF 5,000 excl. VAT. It is credited in full against our success fee when a transaction closes.</p>
+        </div>
+        <div class="terms">
+          <div><b>Amount</b><span>CHF 5,000 excl. VAT (plus Swiss VAT, today 8.1% = CHF 405)</span></div>
+          <div><b>Due</b><span>On accepting GKP's terms of engagement here; payable within 10 days of invoice. Work starts on receipt</span></div>
+          <div><b>Deal terms</b><span>Success fee, exclusivity and tail period are confirmed separately for each transaction in writing; email is enough</span></div>
+          <div><b>Credit</b><span>Credited once, in full, against GKP's success fee on the first transaction that closes, including in the tail period</span></div>
+          <div><b>Refund</b><span>Non-refundable, including if the engagement ends or no transaction closes. If GKP declines the client relationship after its review, no fee is due</span></div>
+        </div>
+        <label class="agree">
+          <input type="checkbox" id="agree">
+          <span>I accept the <a href="/onboarding/terms/" target="_blank" rel="noopener">terms of engagement of Global Key Partners GmbH</a> and confirm that my answers are true and complete.</span>
+        </label>
+        <div class="err" id="err-2" hidden></div>
+        <div class="actions">
+          <button type="button" class="primary" id="accept" disabled>Accept terms</button>
+          <button type="button" class="ghost" data-back="1">Back</button>
+        </div>
+        <div class="note">A copy of the accepted terms is emailed to you, together with the invoice.</div>
+      </div>
+
+      <!-- Done -->
+      <div class="col" data-panel="3" hidden>
+        <div class="done-mark"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#24563F" stroke-width="2" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg></div>
+        <h1>Thank you, you are onboarded</h1>
+        <p class="lead" style="margin:0">Your invoice and a copy of the terms follow by email. We will be in touch about your projects.</p>
+        <p class="sign">Dennis Tong and Vlora Rexhepi · Global Key Partners GmbH, Cham ZG</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  var FORM = "https://formspree.io/f/{{ formspree_id }}";
+  var TERMS_VERSION = "{{ terms_version }}";
+  var params = new URLSearchParams(location.search);
+  var state = { step: 0, funds: "", source: "", pep: "", idStarted: false,
+                name: (params.get("name") || "").trim(), email: (params.get("email") || "").trim() };
+
+  function $(id) { return document.getElementById(id); }
+
+  if (state.name) {
+    $("welcome").textContent = "Welcome, " + state.name;
+    $("side-name").textContent = state.name;
+  }
+  if (!state.name || !state.email) {
+    $("contact-fields").hidden = false;
+    $("f-name").value = state.name; $("f-email").value = state.email;
+  }
+
+  function show(step) {
+    state.step = step;
+    document.querySelectorAll("[data-panel]").forEach(function (p) { p.hidden = +p.dataset.panel !== step; });
+    document.querySelectorAll(".step").forEach(function (s) {
+      var i = +s.dataset.step;
+      s.classList.toggle("cur", i === step); s.classList.toggle("done", i < step);
+      s.querySelector(".dot").textContent = i < step ? "✓" : String(i + 1);
+    });
+    $("progress").hidden = step > 2;
+    $("progress").textContent = "Step " + (step + 1) + " of 3";
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll("[data-group]").forEach(function (g) {
+    g.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      g.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      state[g.dataset.group] = b.dataset.value;
+      $("bo-field").hidden = state.funds !== "On behalf of someone else";
+      $("other-field").hidden = state.source !== "Other";
+      $("pep-field").hidden = state.pep !== "Yes";
+    });
+  });
+
+  function fail(n, msg) { var e = $("err-" + n); e.textContent = msg; e.hidden = !msg; }
+
+  $("next-0").addEventListener("click", function () {
+    if (!$("contact-fields").hidden) { state.name = $("f-name").value.trim(); state.email = $("f-email").value.trim(); }
+    if (!state.name || !/^\S+@\S+\.\S+$/.test(state.email)) return fail(0, "Please enter your full name and email address.");
+    if (!state.funds || !state.source || !state.pep) return fail(0, "Please answer all three questions.");
+    if (state.funds === "On behalf of someone else" && !$("f-bo").value.trim()) return fail(0, "Please tell us on whose behalf you act.");
+    fail(0, ""); $("side-name").textContent = state.name; show(1);
+  });
+
+  $("start-id").addEventListener("click", function () {
+    state.idStarted = true; $("next-1").disabled = false; $("id-hint").hidden = false;
+  });
+  $("next-1").addEventListener("click", function () { show(2); });
+  document.querySelectorAll("[data-back]").forEach(function (b) { b.addEventListener("click", function () { show(+b.dataset.back); }); });
+  $("agree").addEventListener("change", function () { $("accept").disabled = !this.checked; });
+
+  $("accept").addEventListener("click", function () {
+    var btn = this; btn.disabled = true; btn.textContent = "Sending…"; fail(2, "");
+    var data = {
+      _subject: "Client onboarding: " + state.name,
+      _replyto: state.email,
+      form: "Client onboarding",
+      name: state.name,
+      email: state.email,
+      funds: state.funds,
+      beneficial_owner: state.funds === "On behalf of someone else" ? $("f-bo").value.trim() : "",
+      source_of_funds: state.source + (state.source === "Other" ? ": " + $("f-other").value.trim() : ""),
+      pep: state.pep + (state.pep === "Yes" ? ": " + $("f-pep").value.trim() : ""),
+      identity_check_started: state.idStarted ? "Yes" : "No",
+      terms_accepted: "Yes",
+      terms_version: TERMS_VERSION,
+      accepted_at: new Date().toISOString(),
+      timezone: (Intl.DateTimeFormat().resolvedOptions().timeZone || ""),
+      user_agent: navigator.userAgent
+    };
+    fetch(FORM, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(data) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); show(3); })
+      .catch(function () {
+        btn.disabled = false; btn.textContent = "Accept terms";
+        fail(2, "Something went wrong while sending. Please try again, or email us at dennis@globalkeypartners.com.");
+      });
+  });
+
+  show(0);
+})();
+</script>
+</body>
+</html>
