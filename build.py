@@ -161,6 +161,23 @@ def build_privacy(lang, cfg):
            meta_description=metas.get(lang, metas['en']))
 
 
+def build_onboarding(cfg):
+    """Private client onboarding (EN only, noindex, not in sitemap)."""
+    terms_version = cfg.get('terms_version', '')
+    render('onboarding.html', 'onboarding/index.html',
+           formspree_id=cfg['formspree_id'],
+           stripe_link=cfg.get('stripe_identity_link', ''),
+           terms_version=terms_version)
+    render('onboarding_terms.html', 'onboarding/terms/index.html',
+           lang='en', config=cfg, noindex=True,
+           canonical='/onboarding/terms/',
+           hreflang_en='/onboarding/terms/', hreflang_de=None, hreflang_fr=None,
+           lang_switch_de='/de/', lang_switch_fr='/fr/',
+           page_title='Terms of Engagement | Global Key Partners',
+           meta_description='Terms of engagement of Global Key Partners GmbH for onboarded clients.',
+           terms_version=terms_version)
+
+
 def build_services(lang, cfg, services):
     prefix   = PREFIXES[lang]
     svc_base = 'services/'
@@ -396,6 +413,7 @@ def build():
 
     # Global
     print('\n  🌐 Global')
+    build_onboarding(cfg)
     build_sitemap(cfg, services, where_we_operate, articles)
     build_llms_txt(cfg, services, where_we_operate, articles)
 
