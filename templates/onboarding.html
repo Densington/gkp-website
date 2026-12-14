@@ -41,9 +41,12 @@
     .tiles { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
     .tiles .opt { min-height:52px; border-radius:10px; font-size:15px; padding:0 14px; }
     .tiles .opt:last-child:nth-child(odd) { grid-column:1 / -1; }
-    .opt { min-height:44px; padding:0 16px; border-radius:999px; border:1.5px solid var(--navy); background:#fff; color:var(--navy); font-weight:500; font-size:14px; }
-    .opt.big { min-height:56px; border-radius:10px; font-size:15px; }
-    .opt[aria-pressed="true"] { background:var(--navy); color:var(--paper); }
+    .opt { min-height:46px; padding:0 18px; border-radius:10px; border:1px solid var(--field); background:#fff; color:var(--ink); font-weight:500; font-size:15px; }
+    .opt:hover { border-color:var(--navy); }
+    .opt.big { min-height:48px; }
+    .chips .opt { min-width:96px; }
+    select.source-sel { max-width:340px; }
+    .opt[aria-pressed="true"] { background:var(--navy); border-color:var(--navy); color:var(--paper); }
     label.field { display:flex; flex-direction:column; gap:6px; font-size:14px; color:var(--ink-mid); }
     textarea { padding:12px 14px; border:1px solid var(--field); border-radius:10px; font-size:15px; font-family:inherit; background:#fff; color:var(--ink); resize:vertical; }
     .results { border:1px solid var(--line); border-radius:10px; background:#fff; overflow:hidden; }
@@ -209,28 +212,30 @@
 
         <section>
           <div class="q" id="source-q">Where do they mainly come from?</div>
-          <div class="tiles" data-group="source" id="source-person">
-            <button type="button" class="opt" data-value="Business sale" aria-pressed="false">Business sale</button>
-            <button type="button" class="opt" data-value="Investments" aria-pressed="false">Investments</button>
-            <button type="button" class="opt" data-value="Inheritance" aria-pressed="false">Inheritance</button>
-            <button type="button" class="opt" data-value="Salary and bonus" aria-pressed="false">Salary and bonus</button>
-            <button type="button" class="opt" data-value="Other" aria-pressed="false">Other</button>
-          </div>
-          <div class="tiles" data-group="source" id="source-company" hidden>
-            <button type="button" class="opt" data-value="Operating business" aria-pressed="false">Operating business</button>
-            <button type="button" class="opt" data-value="Founders and shareholders" aria-pressed="false">Founders and shareholders</button>
-            <button type="button" class="opt" data-value="Outside investors" aria-pressed="false">Outside investors</button>
-            <button type="button" class="opt" data-value="Grants or loans" aria-pressed="false">Grants or loans</button>
-            <button type="button" class="opt" data-value="Other" aria-pressed="false">Other</button>
-          </div>
+          <select id="source-person" class="country source-sel" aria-labelledby="source-q">
+            <option value="">Please choose</option>
+            <option value="Business sale">Business sale</option>
+            <option value="Investments">Investments</option>
+            <option value="Inheritance">Inheritance</option>
+            <option value="Salary and bonus">Salary and bonus</option>
+            <option value="Other">Other</option>
+          </select>
+          <select id="source-company" class="country source-sel" hidden aria-labelledby="source-q">
+            <option value="">Please choose</option>
+            <option value="Operating business">Operating business</option>
+            <option value="Founders and shareholders">Founders and shareholders</option>
+            <option value="Outside investors">Outside investors</option>
+            <option value="Grants or loans">Grants or loans</option>
+            <option value="Other">Other</option>
+          </select>
           <label class="field" id="other-field" hidden>Please describe briefly<input type="text" id="f-other"></label>
         </section>
 
         <section>
           <div class="q" id="pep-q">Do you, or a close family member, hold or have held a prominent public office?</div>
           <div class="chips" data-group="pep">
-            <button type="button" class="opt" data-value="No" aria-pressed="false" style="min-width:96px">No</button>
-            <button type="button" class="opt" data-value="Yes" aria-pressed="false" style="min-width:96px">Yes</button>
+            <button type="button" class="opt" data-value="No" aria-pressed="false">No</button>
+            <button type="button" class="opt" data-value="Yes" aria-pressed="false">Yes</button>
           </div>
           <label class="field" id="pep-field" hidden>Which office, and who holds it?<input type="text" id="f-pep"></label>
         </section>
@@ -408,7 +413,7 @@
     $("pep-q").textContent = c ? "Do you, any of the owners named above, or a close family member, hold or have held a prominent public office?"
                                : "Do you, or a close family member, hold or have held a prominent public office?";
     if (c && !state.company) setManual(!ZEFIX || state.manual);
-    if (chosen) { state.source = ""; document.querySelectorAll('[data-group="source"] button').forEach(function (x) { x.setAttribute("aria-pressed", "false"); }); $("other-field").hidden = true; }
+    if (chosen) { state.source = ""; $("source-person").value = ""; $("source-company").value = ""; $("other-field").hidden = true; }
   }
 
   document.querySelectorAll("[data-group]").forEach(function (g) {
@@ -422,6 +427,10 @@
       $("other-field").hidden = state.source !== "Other";
       $("pep-field").hidden = state.pep !== "Yes";
     });
+  });
+
+  ["source-person", "source-company"].forEach(function (id) {
+    $(id).addEventListener("change", function () { state.source = this.value; $("other-field").hidden = state.source !== "Other"; });
   });
 
   // Zefix search (via GKP's proxy; Swiss companies only)
