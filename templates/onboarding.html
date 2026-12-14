@@ -52,6 +52,11 @@
     .ghost.link { min-height:0; padding:0; text-align:left; color:var(--navy); text-decoration:underline; font-size:14px; }
     input[type=text], input[type=email] { min-height:48px; padding:0 14px; border:1px solid var(--field); border-radius:10px; font-size:15px; font-family:inherit; background:#fff; color:var(--ink); }
     .fields { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+    .fields .wide { grid-column:1 / -1; }
+    .fields.addr { grid-template-columns:repeat(6, minmax(0,1fr)); }
+    .addr .street { grid-column:span 4; } .addr .num { grid-column:span 2; }
+    .addr .zip { grid-column:span 2; } .addr .town { grid-column:span 4; }
+    #company-manual { display:flex; flex-direction:column; gap:12px; }
     .primary { min-height:52px; padding:0 32px; border:0; border-radius:10px; background:var(--navy); color:var(--paper); font-size:15px; font-weight:600; }
     .primary:disabled { background:#9AA3B5; cursor:not-allowed; }
     .ghost { min-height:52px; padding:0 20px; border:0; background:none; color:var(--ink-soft); font-size:14px; }
@@ -73,10 +78,14 @@
     .sign { font-size:14px; color:var(--ink-soft); margin:0; }
     [hidden] { display:none !important; }
     @media (max-width:720px) {
+      .wrap { display:block; min-height:0; }
       aside { max-width:none; padding:28px 24px; gap:24px; }
       nav, .lock { display:none; }
       main { padding:32px 24px 48px; }
       .fields, .need { grid-template-columns:1fr; }
+      .fields.addr { grid-template-columns:repeat(3, minmax(0,1fr)); }
+      .addr .street { grid-column:span 2; } .addr .num { grid-column:span 1; }
+      .addr .zip { grid-column:span 1; } .addr .town { grid-column:span 2; }
       .terms > div { grid-template-columns:1fr; gap:4px; }
     }
   </style>
@@ -111,11 +120,12 @@
           <p class="lead">Three short steps, about three minutes. No app, no account.</p>
         </div>
 
-        <section id="contact-fields" hidden>
+        <section id="contact-fields">
           <div class="q">Your details</div>
           <div class="fields">
-            <label class="field">Full name<input type="text" id="f-name" autocomplete="name"></label>
-            <label class="field">Email<input type="email" id="f-email" autocomplete="email"></label>
+            <label class="field">First name<input type="text" id="f-first" autocomplete="given-name"></label>
+            <label class="field">Last name<input type="text" id="f-last" autocomplete="family-name"></label>
+            <label class="field wide">Email<input type="email" id="f-email" autocomplete="email"></label>
           </div>
         </section>
 
@@ -150,11 +160,17 @@
           <button type="button" class="ghost link" id="manual-toggle" hidden>Company not registered in Switzerland, or not found? Enter the details yourself</button>
 
           <div id="company-manual" hidden>
-            <div class="fields">
+            <div class="fields" id="company-id-fields">
               <label class="field">Company name<input type="text" id="c-name" autocomplete="organization"></label>
               <label class="field">UID or registration number<input type="text" id="c-uid" placeholder="CHE-123.456.789"></label>
-              <label class="field">Address<input type="text" id="c-addr" autocomplete="street-address"></label>
-              <label class="field">Country<input type="text" id="c-country" autocomplete="country-name" value="Switzerland"></label>
+            </div>
+            <div class="note" id="company-addr-note" hidden>The register did not return a full address. Please enter it below.</div>
+            <div class="fields addr">
+              <label class="field street">Street<input type="text" id="c-street" autocomplete="section-company address-line1"></label>
+              <label class="field num">No.<input type="text" id="c-no" autocomplete="off"></label>
+              <label class="field zip">Postcode<input type="text" id="c-zip" autocomplete="section-company postal-code" inputmode="numeric"></label>
+              <label class="field town">Town<input type="text" id="c-town" autocomplete="section-company address-level2"></label>
+              <label class="field wide">Country<input type="text" id="c-country" autocomplete="section-company country-name" value="Switzerland"></label>
             </div>
           </div>
 
@@ -164,6 +180,17 @@
             <input type="checkbox" id="c-auth">
             <span>I am authorised to act and sign for this company.</span>
           </label>
+        </section>
+
+        <section id="person-address" hidden>
+          <div class="q">Your address</div>
+          <div class="fields addr">
+              <label class="field street">Street<input type="text" id="p-street" autocomplete="section-home address-line1"></label>
+              <label class="field num">No.<input type="text" id="p-no" autocomplete="off"></label>
+              <label class="field zip">Postcode<input type="text" id="p-zip" autocomplete="section-home postal-code" inputmode="numeric"></label>
+              <label class="field town">Town<input type="text" id="p-town" autocomplete="section-home address-level2"></label>
+              <label class="field wide">Country<input type="text" id="p-country" autocomplete="section-home country-name" value="Switzerland"></label>
+            </div>
         </section>
 
         <section id="funds-section">
@@ -280,18 +307,41 @@
   var params = new URLSearchParams(location.search);
   var state = { step: 0, clientType: "", funds: "", source: "", pep: "", idStarted: false,
                 company: null, manual: false,
-                name: (params.get("name") || "").trim(), email: (params.get("email") || "").trim() };
+                first: (params.get("first") || "").trim(), last: (params.get("last") || "").trim(),
+                email: (params.get("email") || "").trim() };
+  // Legacy links with ?name=Full Name: split at the last space; the client can correct it.
+  (function () {
+    var full = (params.get("name") || "").trim().replace(/\s+/g, " ");
+    if (full && !state.first && !state.last) {
+      var i = full.lastIndexOf(" ");
+      if (i > 0) { state.first = full.slice(0, i); state.last = full.slice(i + 1); } else { state.first = full; }
+    }
+  })();
+  function fullName() { return [state.first, state.last].filter(Boolean).join(" "); }
 
   function $(id) { return document.getElementById(id); }
   function isCompany() { return state.clientType === "Company"; }
 
-  if (state.name) {
-    $("welcome").textContent = "Welcome, " + state.name;
-    $("side-name").textContent = state.name;
+  if (fullName()) {
+    $("welcome").textContent = "Welcome, " + fullName();
+    $("side-name").textContent = fullName();
   }
-  if (!state.name || !state.email) {
-    $("contact-fields").hidden = false;
-    $("f-name").value = state.name; $("f-email").value = state.email;
+  $("f-first").value = state.first; $("f-last").value = state.last; $("f-email").value = state.email;
+
+  function readAddr(p) {
+    return { street: $(p + "-street").value.trim(), houseNumber: $(p + "-no").value.trim(), postcode: $(p + "-zip").value.trim(),
+             town: $(p + "-town").value.trim(), country: $(p + "-country").value.trim() };
+  }
+  function isSwiss(country) { return /^(switzerland|schweiz|suisse|svizzera|ch)$/i.test(String(country || "").trim()); }
+  function addrError(a, who) {
+    if (!a.street || !a.postcode || !a.town || !a.country) return "Please enter " + who + " street, postcode, town and country.";
+    if (isSwiss(a.country) && !/^\d{4}$/.test(a.postcode)) return "Swiss postcodes have four digits. Please check " + who + " postcode.";
+    return "";
+  }
+  function addrLine(a) {
+    if (!a) return "";
+    var line1 = [a.street, a.houseNumber].filter(Boolean).join(" "), line2 = [a.postcode, a.town].filter(Boolean).join(" ");
+    return [line1, line2, isSwiss(a.country) ? "" : a.country].filter(Boolean).join(", ");
   }
 
   function show(step) {
@@ -320,7 +370,7 @@
 
   function setManual(on) {
     state.manual = on;
-    $("company-manual").hidden = !on;
+    $("company-manual").hidden = !on; $("company-id-fields").hidden = false; $("company-addr-note").hidden = true;
     $("manual-toggle").hidden = on || !ZEFIX;
     $("zefix-box").hidden = on || !ZEFIX || !!state.company;
   }
@@ -329,6 +379,7 @@
     var c = isCompany(), chosen = !!state.clientType;
     $("company-section").hidden = !c;
     $("funds-section").hidden = c;
+    $("person-address").hidden = !chosen || c;
     $("source-person").hidden = c; $("source-company").hidden = !c;
     $("source-q").textContent = c ? "Where does the company's money mainly come from?" : "Where do they mainly come from?";
     $("pep-q").textContent = c ? "Do you, any of the owners named above, or a close family member, hold or have held a prominent public office?"
@@ -357,7 +408,7 @@
 
   function pick(item) {
     clearResults(); status("Loading company details…");
-    var base = { name: item.name, uid: uidFormat(item.uid), legalForm: item.legalForm || "", seat: item.seat || "", status: item.status || "", ehraid: item.ehraid || "", address: "" };
+    var base = { name: item.name, uid: uidFormat(item.uid), legalForm: item.legalForm || "", seat: item.seat || "", status: item.status || "", ehraid: item.ehraid || "", address: null };
     fetch(ZEFIX + "/company/" + encodeURIComponent(uidDigits(item.uid) ? "CHE" + uidDigits(item.uid) : item.uid))
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (d) { setPicked(Object.assign(base, d, { uid: uidFormat(d.uid || base.uid) })); })
@@ -368,7 +419,11 @@
     $("zefix-box").hidden = true; $("manual-toggle").hidden = true;
     $("pk-name").textContent = c.name;
     $("pk-meta").textContent = [c.uid, c.legalForm, c.seat].filter(Boolean).join(" · ");
-    $("pk-addr").textContent = c.address || "";
+    if (c.address && typeof c.address === "object") c.address.country = c.address.country || "Switzerland";
+    $("pk-addr").textContent = c.address && typeof c.address === "object" ? addrLine(c.address) : (c.address || "");
+    var hasAddr = !!(c.address && typeof c.address === "object" && c.address.street);
+    // No structured address from the register: ask only for the address
+    $("company-manual").hidden = hasAddr; $("company-id-fields").hidden = true; $("company-addr-note").hidden = hasAddr;
     $("company-picked").hidden = false;
   }
   $("pk-change").addEventListener("click", function () {
@@ -404,38 +459,44 @@
   });
 
   function companyData() {
-    if (state.company) return { name: state.company.name, uid: state.company.uid, legalForm: state.company.legalForm, seat: state.company.seat,
-                                address: state.company.address, country: "Switzerland", source: "Zefix", ehraid: state.company.ehraid, status: state.company.status };
+    if (state.company) {
+      var a = state.company.address && typeof state.company.address === "object" && state.company.address.street ? state.company.address : null;
+      return { name: state.company.name, uid: state.company.uid, legalForm: state.company.legalForm, seat: state.company.seat,
+               address: a || readAddr("c"), source: a ? "Zefix" : "Zefix (address entered by client)", ehraid: state.company.ehraid, status: state.company.status };
+    }
     return { name: $("c-name").value.trim(), uid: uidFormat($("c-uid").value), legalForm: "", seat: "",
-             address: $("c-addr").value.trim(), country: $("c-country").value.trim(), source: "Entered by client", ehraid: "", status: "" };
+             address: readAddr("c"), source: "Entered by client", ehraid: "", status: "" };
   }
 
   function fail(n, msg) { var e = $("err-" + n); e.textContent = msg; e.hidden = !msg; }
 
   $("next-0").addEventListener("click", function () {
-    if (!$("contact-fields").hidden) { state.name = $("f-name").value.trim(); state.email = $("f-email").value.trim(); }
-    if (!state.name || !/^\S+@\S+\.\S+$/.test(state.email)) return fail(0, "Please enter your full name and email address.");
+    state.first = $("f-first").value.trim(); state.last = $("f-last").value.trim(); state.email = $("f-email").value.trim();
+    if (!state.first || !state.last) return fail(0, "Please enter your first and last name.");
+    if (!/^\S+@\S+\.\S+$/.test(state.email)) return fail(0, "Please enter a valid email address.");
     if (!state.clientType) return fail(0, "Please tell us whether you sign up for yourself or for a company.");
     if (isCompany()) {
       var c = companyData();
       if (!c.name) return fail(0, ZEFIX && !state.manual ? "Please choose your company from the register, or enter the details yourself." : "Please enter your company's name.");
       if (!state.company) {
-        if (!c.uid || !c.address || !c.country) return fail(0, "Please enter the company's UID or registration number, address and country.");
-        if (/^(switzerland|schweiz|suisse|svizzera|ch)$/i.test(c.country) && !uidValid(c.uid)) return fail(0, "Please check the UID. Swiss UIDs look like CHE-123.456.789.");
+        if (!c.uid) return fail(0, "Please enter the company's UID or registration number.");
+        if (isSwiss(c.address.country) && !uidValid(c.uid)) return fail(0, "Please check the UID. Swiss UIDs look like CHE-123.456.789.");
       }
+      var ce = addrError(c.address, "the company's"); if (ce) return fail(0, ce);
       if (!$("c-role").value.trim()) return fail(0, "Please tell us your role in the company.");
       if (!$("c-owners").value.trim()) return fail(0, "Please name who owns 25% or more of the company, or otherwise controls it.");
       if (!$("c-auth").checked) return fail(0, "Please confirm that you are authorised to act for the company.");
       if (!state.source || !state.pep) return fail(0, "Please answer all questions.");
       $("agree-company").textContent = " on behalf of " + c.name;
     } else {
+      var pe = addrError(readAddr("p"), "your"); if (pe) return fail(0, pe);
       if (!state.funds || !state.source || !state.pep) return fail(0, "Please answer all three questions.");
       if (state.funds === "On behalf of someone else" && !$("f-bo").value.trim()) return fail(0, "Please tell us on whose behalf you act.");
       $("agree-company").textContent = "";
     }
     if (state.source === "Other" && !$("f-other").value.trim()) return fail(0, "Please describe briefly where the funds come from.");
     if (state.pep === "Yes" && !$("f-pep").value.trim()) return fail(0, "Please tell us which office, and who holds it.");
-    fail(0, ""); $("side-name").textContent = isCompany() ? state.name + " · " + companyData().name : state.name; show(1);
+    fail(0, ""); $("side-name").textContent = isCompany() ? fullName() + " · " + companyData().name : fullName(); show(1);
   });
 
   $("start-id").addEventListener("click", function () {
@@ -447,27 +508,37 @@
 
   $("accept").addEventListener("click", function () {
     var btn = this; btn.disabled = true; btn.textContent = "Sending…"; fail(2, "");
-    var co = isCompany(), c = co ? companyData() : null;
+    var co = isCompany(), c = co ? companyData() : null, pa = co ? null : readAddr("p");
     var data = {
-      _subject: "Client onboarding: " + state.name + (co ? " (" + c.name + ")" : ""),
+      _subject: "Client onboarding: " + fullName() + (co ? " (" + c.name + ")" : ""),
       _replyto: state.email,
       form: "Client onboarding",
       client_type: state.clientType,
-      name: state.name,
+      first_name: state.first,
+      last_name: state.last,
+      name: fullName(),
       email: state.email,
+      address_street: pa ? pa.street : "",
+      address_house_number: pa ? pa.houseNumber : "",
+      address_postcode: pa ? pa.postcode : "",
+      address_town: pa ? pa.town : "",
+      address_country: pa ? pa.country : "",
       company_name: co ? c.name : "",
       company_uid: co ? c.uid : "",
       company_legal_form: co ? c.legalForm : "",
       company_seat: co ? c.seat : "",
-      company_address: co ? c.address : "",
-      company_country: co ? c.country : "",
+      company_street: co ? c.address.street : "",
+      company_house_number: co ? c.address.houseNumber : "",
+      company_postcode: co ? c.address.postcode : "",
+      company_town: co ? c.address.town : "",
+      company_country: co ? c.address.country : "",
       company_data_source: co ? c.source : "",
       company_zefix_ehraid: co ? c.ehraid : "",
       company_register_status: co ? c.status : "",
       signatory_role: co ? $("c-role").value.trim() : "",
       authorised_to_sign: co ? "Confirmed" : "",
       beneficial_owners_25pct: co ? $("c-owners").value.trim() : "",
-      invoice_to: co ? c.name + (c.address ? ", " + c.address : "") + (c.uid ? ", " + c.uid : "") : state.name,
+      invoice_to: co ? [c.name, addrLine(c.address), c.uid].filter(Boolean).join(", ") : [fullName(), addrLine(pa)].filter(Boolean).join(", "),
       funds: co ? "" : state.funds,
       beneficial_owner: !co && state.funds === "On behalf of someone else" ? $("f-bo").value.trim() : "",
       source_of_funds: state.source + (state.source === "Other" ? ": " + $("f-other").value.trim() : ""),
