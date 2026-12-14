@@ -167,6 +167,7 @@ def build_onboarding(cfg):
     render('onboarding.html', 'onboarding/index.html',
            formspree_id=cfg['formspree_id'],
            stripe_link=cfg.get('stripe_identity_link', ''),
+           zefix_proxy_url=cfg.get('zefix_proxy_url', ''),
            terms_version=terms_version)
     render('onboarding_terms.html', 'onboarding/terms/index.html',
            lang='en', config=cfg, noindex=True,

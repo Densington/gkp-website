@@ -42,6 +42,14 @@
     .opt.big { min-height:56px; border-radius:10px; font-size:15px; }
     .opt[aria-pressed="true"] { background:var(--navy); color:var(--paper); }
     label.field { display:flex; flex-direction:column; gap:6px; font-size:14px; color:var(--ink-mid); }
+    textarea { padding:12px 14px; border:1px solid var(--field); border-radius:10px; font-size:15px; font-family:inherit; background:#fff; color:var(--ink); resize:vertical; }
+    .results { border:1px solid var(--line); border-radius:10px; background:#fff; overflow:hidden; }
+    .results button { display:block; width:100%; text-align:left; padding:12px 14px; border:0; border-bottom:1px solid var(--line-soft); background:#fff; color:var(--ink); font-size:14px; }
+    .results button:last-child { border-bottom:0; }
+    .results button:hover, .results button:focus { background:var(--line-soft); outline:none; }
+    .results small { display:block; color:var(--ink-soft); font-size:12px; }
+    .picked { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; border:1px solid var(--line); border-radius:12px; background:#fff; padding:16px 18px; }
+    .ghost.link { min-height:0; padding:0; text-align:left; color:var(--navy); text-decoration:underline; font-size:14px; }
     input[type=text], input[type=email] { min-height:48px; padding:0 14px; border:1px solid var(--field); border-radius:10px; font-size:15px; font-family:inherit; background:#fff; color:var(--ink); }
     .fields { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
     .primary { min-height:52px; padding:0 32px; border:0; border-radius:10px; background:var(--navy); color:var(--paper); font-size:15px; font-weight:600; }
@@ -82,7 +90,7 @@
       <div class="side-name" id="side-name"></div>
     </div>
     <nav aria-label="Onboarding steps">
-      <div class="step" data-step="0"><span class="dot">1</span><span><span class="step-label">A few questions</span><br><span class="step-sub">Three quick answers</span></span></div>
+      <div class="step" data-step="0"><span class="dot">1</span><span><span class="step-label">A few questions</span><br><span class="step-sub">A few short answers</span></span></div>
       <div class="step" data-step="1"><span class="dot">2</span><span><span class="step-label">Identity</span><br><span class="step-sub">Passport and selfie, once</span></span></div>
       <div class="step" data-step="2"><span class="dot">3</span><span><span class="step-label">Our terms</span><br><span class="step-sub">Review and accept</span></span></div>
     </nav>
@@ -112,6 +120,53 @@
         </section>
 
         <section>
+          <div class="q">Are you signing up for yourself or for a company?</div>
+          <div class="pair" data-group="clientType">
+            <button type="button" class="opt big" data-value="Private person" aria-pressed="false">For myself</button>
+            <button type="button" class="opt big" data-value="Company" aria-pressed="false">For a company</button>
+          </div>
+        </section>
+
+        <section id="company-section" hidden>
+          <div class="q">Your company</div>
+
+          <div id="zefix-box" hidden>
+            <label class="field">Search the Swiss commercial register (name or UID)
+              <input type="text" id="zefix-q" autocomplete="off" placeholder="e.g. Muster AG or CHE-123.456.789" aria-controls="zefix-results">
+            </label>
+            <div class="results" id="zefix-results" role="listbox" hidden></div>
+            <div class="note" id="zefix-status" aria-live="polite"></div>
+          </div>
+
+          <div class="picked" id="company-picked" hidden>
+            <div>
+              <div class="q" id="pk-name"></div>
+              <div class="note" id="pk-meta"></div>
+              <div class="note" id="pk-addr"></div>
+            </div>
+            <button type="button" class="ghost link" id="pk-change">Change</button>
+          </div>
+
+          <button type="button" class="ghost link" id="manual-toggle" hidden>Company not registered in Switzerland, or not found? Enter the details yourself</button>
+
+          <div id="company-manual" hidden>
+            <div class="fields">
+              <label class="field">Company name<input type="text" id="c-name" autocomplete="organization"></label>
+              <label class="field">UID or registration number<input type="text" id="c-uid" placeholder="CHE-123.456.789"></label>
+              <label class="field">Address<input type="text" id="c-addr" autocomplete="street-address"></label>
+              <label class="field">Country<input type="text" id="c-country" autocomplete="country-name" value="Switzerland"></label>
+            </div>
+          </div>
+
+          <label class="field">Your role in the company<input type="text" id="c-role" placeholder="e.g. Managing director, board member"></label>
+          <label class="field">Who owns 25% or more of the company, or otherwise controls it? (full names, one per line)<textarea id="c-owners" rows="3"></textarea></label>
+          <label class="agree">
+            <input type="checkbox" id="c-auth">
+            <span>I am authorised to act and sign for this company.</span>
+          </label>
+        </section>
+
+        <section id="funds-section">
           <div class="q">Whose funds are involved?</div>
           <div class="pair" data-group="funds">
             <button type="button" class="opt big" data-value="Own funds" aria-pressed="false">My own</button>
@@ -121,19 +176,26 @@
         </section>
 
         <section>
-          <div class="q">Where do they mainly come from?</div>
-          <div class="chips" data-group="source">
+          <div class="q" id="source-q">Where do they mainly come from?</div>
+          <div class="chips" data-group="source" id="source-person">
             <button type="button" class="opt" data-value="Business sale" aria-pressed="false">Business sale</button>
             <button type="button" class="opt" data-value="Investments" aria-pressed="false">Investments</button>
             <button type="button" class="opt" data-value="Inheritance" aria-pressed="false">Inheritance</button>
             <button type="button" class="opt" data-value="Salary and bonus" aria-pressed="false">Salary and bonus</button>
             <button type="button" class="opt" data-value="Other" aria-pressed="false">Other</button>
           </div>
+          <div class="chips" data-group="source" id="source-company" hidden>
+            <button type="button" class="opt" data-value="Operating business" aria-pressed="false">Operating business</button>
+            <button type="button" class="opt" data-value="Founders and shareholders" aria-pressed="false">Founders and shareholders</button>
+            <button type="button" class="opt" data-value="Outside investors" aria-pressed="false">Outside investors</button>
+            <button type="button" class="opt" data-value="Grants or loans" aria-pressed="false">Grants or loans</button>
+            <button type="button" class="opt" data-value="Other" aria-pressed="false">Other</button>
+          </div>
           <label class="field" id="other-field" hidden>Please describe briefly<input type="text" id="f-other"></label>
         </section>
 
         <section>
-          <div class="q">Do you, or a close family member, hold or have held a prominent public office?</div>
+          <div class="q" id="pep-q">Do you, or a close family member, hold or have held a prominent public office?</div>
           <div class="chips" data-group="pep">
             <button type="button" class="opt" data-value="No" aria-pressed="false" style="min-width:96px">No</button>
             <button type="button" class="opt" data-value="Yes" aria-pressed="false" style="min-width:96px">Yes</button>
@@ -189,7 +251,7 @@
         </div>
         <label class="agree">
           <input type="checkbox" id="agree">
-          <span>I accept the <a href="/onboarding/terms/" target="_blank" rel="noopener">terms of engagement of Global Key Partners GmbH</a> and confirm that my answers are true and complete.</span>
+          <span>I accept the <a href="/onboarding/terms/" target="_blank" rel="noopener">terms of engagement of Global Key Partners GmbH</a><span id="agree-company"></span> and confirm that my answers are true and complete.</span>
         </label>
         <div class="err" id="err-2" hidden></div>
         <div class="actions">
@@ -214,11 +276,14 @@
 (function () {
   var FORM = "https://formspree.io/f/{{ formspree_id }}";
   var TERMS_VERSION = "{{ terms_version }}";
+  var ZEFIX = "{{ zefix_proxy_url }}".replace(/\/+$/, "");
   var params = new URLSearchParams(location.search);
-  var state = { step: 0, funds: "", source: "", pep: "", idStarted: false,
+  var state = { step: 0, clientType: "", funds: "", source: "", pep: "", idStarted: false,
+                company: null, manual: false,
                 name: (params.get("name") || "").trim(), email: (params.get("email") || "").trim() };
 
   function $(id) { return document.getElementById(id); }
+  function isCompany() { return state.clientType === "Company"; }
 
   if (state.name) {
     $("welcome").textContent = "Welcome, " + state.name;
@@ -242,25 +307,135 @@
     window.scrollTo(0, 0);
   }
 
+  // Swiss UID (CHE-123.456.789): format and mod-11 check digit
+  function uidDigits(v) { var m = String(v || "").toUpperCase().replace(/[^0-9A-Z]/g, "").match(/^CHE(\d{9})$/); return m ? m[1] : null; }
+  function uidValid(v) {
+    var d = uidDigits(v); if (!d) return false;
+    var w = [5, 4, 3, 2, 7, 6, 5, 4], sum = 0;
+    for (var i = 0; i < 8; i++) sum += +d[i] * w[i];
+    var c = 11 - (sum % 11); if (c === 11) c = 0; if (c === 10) return false;
+    return c === +d[8];
+  }
+  function uidFormat(v) { var d = uidDigits(v); return d ? "CHE-" + d.slice(0, 3) + "." + d.slice(3, 6) + "." + d.slice(6) : String(v || "").trim(); }
+
+  function setManual(on) {
+    state.manual = on;
+    $("company-manual").hidden = !on;
+    $("manual-toggle").hidden = on || !ZEFIX;
+    $("zefix-box").hidden = on || !ZEFIX || !!state.company;
+  }
+
+  function updateClientType() {
+    var c = isCompany(), chosen = !!state.clientType;
+    $("company-section").hidden = !c;
+    $("funds-section").hidden = c;
+    $("source-person").hidden = c; $("source-company").hidden = !c;
+    $("source-q").textContent = c ? "Where does the company's money mainly come from?" : "Where do they mainly come from?";
+    $("pep-q").textContent = c ? "Do you, any of the owners named above, or a close family member, hold or have held a prominent public office?"
+                               : "Do you, or a close family member, hold or have held a prominent public office?";
+    if (c && !state.company) setManual(!ZEFIX || state.manual);
+    if (chosen) { state.source = ""; document.querySelectorAll('[data-group="source"] button').forEach(function (x) { x.setAttribute("aria-pressed", "false"); }); $("other-field").hidden = true; }
+  }
+
   document.querySelectorAll("[data-group]").forEach(function (g) {
     g.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
       g.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      var changedType = g.dataset.group === "clientType" && state.clientType !== b.dataset.value;
       state[g.dataset.group] = b.dataset.value;
+      if (changedType) updateClientType();
       $("bo-field").hidden = state.funds !== "On behalf of someone else";
       $("other-field").hidden = state.source !== "Other";
       $("pep-field").hidden = state.pep !== "Yes";
     });
   });
 
+  // Zefix search (via GKP's proxy; Swiss companies only)
+  var timer = null, seq = 0;
+  function status(msg) { $("zefix-status").textContent = msg || ""; }
+  function clearResults() { $("zefix-results").innerHTML = ""; $("zefix-results").hidden = true; }
+
+  function pick(item) {
+    clearResults(); status("Loading company details…");
+    var base = { name: item.name, uid: uidFormat(item.uid), legalForm: item.legalForm || "", seat: item.seat || "", status: item.status || "", ehraid: item.ehraid || "", address: "" };
+    fetch(ZEFIX + "/company/" + encodeURIComponent(uidDigits(item.uid) ? "CHE" + uidDigits(item.uid) : item.uid))
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) { setPicked(Object.assign(base, d, { uid: uidFormat(d.uid || base.uid) })); })
+      .catch(function () { setPicked(base); });
+  }
+  function setPicked(c) {
+    state.company = c; status("");
+    $("zefix-box").hidden = true; $("manual-toggle").hidden = true;
+    $("pk-name").textContent = c.name;
+    $("pk-meta").textContent = [c.uid, c.legalForm, c.seat].filter(Boolean).join(" · ");
+    $("pk-addr").textContent = c.address || "";
+    $("company-picked").hidden = false;
+  }
+  $("pk-change").addEventListener("click", function () {
+    state.company = null; $("company-picked").hidden = true; setManual(false);
+    $("zefix-q").value = ""; $("zefix-q").focus();
+  });
+  $("manual-toggle").addEventListener("click", function () { clearResults(); status(""); setManual(true); $("c-name").focus(); });
+
+  $("zefix-q").addEventListener("input", function () {
+    var q = this.value.trim(); clearTimeout(timer);
+    if (q.length < 2) { clearResults(); status(""); return; }
+    timer = setTimeout(function () {
+      var my = ++seq; status("Searching…");
+      fetch(ZEFIX + "/search?q=" + encodeURIComponent(q))
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (list) {
+          if (my !== seq) return;
+          var box = $("zefix-results"); box.innerHTML = "";
+          if (!list || !list.length) { box.hidden = true; status("No active company found. Check the spelling, or enter the details yourself."); return; }
+          status("");
+          list.slice(0, 8).forEach(function (it) {
+            var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "option");
+            b.textContent = it.name;
+            var sm = document.createElement("small"); sm.textContent = [uidFormat(it.uid), it.legalForm, it.seat].filter(Boolean).join(" · ");
+            b.appendChild(sm);
+            b.addEventListener("click", function () { pick(it); });
+            box.appendChild(b);
+          });
+          box.hidden = false;
+        })
+        .catch(function () { if (my !== seq) return; clearResults(); status("The register search is not available right now. Please enter the details yourself."); setManual(true); });
+    }, 300);
+  });
+
+  function companyData() {
+    if (state.company) return { name: state.company.name, uid: state.company.uid, legalForm: state.company.legalForm, seat: state.company.seat,
+                                address: state.company.address, country: "Switzerland", source: "Zefix", ehraid: state.company.ehraid, status: state.company.status };
+    return { name: $("c-name").value.trim(), uid: uidFormat($("c-uid").value), legalForm: "", seat: "",
+             address: $("c-addr").value.trim(), country: $("c-country").value.trim(), source: "Entered by client", ehraid: "", status: "" };
+  }
+
   function fail(n, msg) { var e = $("err-" + n); e.textContent = msg; e.hidden = !msg; }
 
   $("next-0").addEventListener("click", function () {
     if (!$("contact-fields").hidden) { state.name = $("f-name").value.trim(); state.email = $("f-email").value.trim(); }
     if (!state.name || !/^\S+@\S+\.\S+$/.test(state.email)) return fail(0, "Please enter your full name and email address.");
-    if (!state.funds || !state.source || !state.pep) return fail(0, "Please answer all three questions.");
-    if (state.funds === "On behalf of someone else" && !$("f-bo").value.trim()) return fail(0, "Please tell us on whose behalf you act.");
-    fail(0, ""); $("side-name").textContent = state.name; show(1);
+    if (!state.clientType) return fail(0, "Please tell us whether you sign up for yourself or for a company.");
+    if (isCompany()) {
+      var c = companyData();
+      if (!c.name) return fail(0, ZEFIX && !state.manual ? "Please choose your company from the register, or enter the details yourself." : "Please enter your company's name.");
+      if (!state.company) {
+        if (!c.uid || !c.address || !c.country) return fail(0, "Please enter the company's UID or registration number, address and country.");
+        if (/^(switzerland|schweiz|suisse|svizzera|ch)$/i.test(c.country) && !uidValid(c.uid)) return fail(0, "Please check the UID. Swiss UIDs look like CHE-123.456.789.");
+      }
+      if (!$("c-role").value.trim()) return fail(0, "Please tell us your role in the company.");
+      if (!$("c-owners").value.trim()) return fail(0, "Please name who owns 25% or more of the company, or otherwise controls it.");
+      if (!$("c-auth").checked) return fail(0, "Please confirm that you are authorised to act for the company.");
+      if (!state.source || !state.pep) return fail(0, "Please answer all questions.");
+      $("agree-company").textContent = " on behalf of " + c.name;
+    } else {
+      if (!state.funds || !state.source || !state.pep) return fail(0, "Please answer all three questions.");
+      if (state.funds === "On behalf of someone else" && !$("f-bo").value.trim()) return fail(0, "Please tell us on whose behalf you act.");
+      $("agree-company").textContent = "";
+    }
+    if (state.source === "Other" && !$("f-other").value.trim()) return fail(0, "Please describe briefly where the funds come from.");
+    if (state.pep === "Yes" && !$("f-pep").value.trim()) return fail(0, "Please tell us which office, and who holds it.");
+    fail(0, ""); $("side-name").textContent = isCompany() ? state.name + " · " + companyData().name : state.name; show(1);
   });
 
   $("start-id").addEventListener("click", function () {
@@ -272,18 +447,33 @@
 
   $("accept").addEventListener("click", function () {
     var btn = this; btn.disabled = true; btn.textContent = "Sending…"; fail(2, "");
+    var co = isCompany(), c = co ? companyData() : null;
     var data = {
-      _subject: "Client onboarding: " + state.name,
+      _subject: "Client onboarding: " + state.name + (co ? " (" + c.name + ")" : ""),
       _replyto: state.email,
       form: "Client onboarding",
+      client_type: state.clientType,
       name: state.name,
       email: state.email,
-      funds: state.funds,
-      beneficial_owner: state.funds === "On behalf of someone else" ? $("f-bo").value.trim() : "",
+      company_name: co ? c.name : "",
+      company_uid: co ? c.uid : "",
+      company_legal_form: co ? c.legalForm : "",
+      company_seat: co ? c.seat : "",
+      company_address: co ? c.address : "",
+      company_country: co ? c.country : "",
+      company_data_source: co ? c.source : "",
+      company_zefix_ehraid: co ? c.ehraid : "",
+      company_register_status: co ? c.status : "",
+      signatory_role: co ? $("c-role").value.trim() : "",
+      authorised_to_sign: co ? "Confirmed" : "",
+      beneficial_owners_25pct: co ? $("c-owners").value.trim() : "",
+      invoice_to: co ? c.name + (c.address ? ", " + c.address : "") + (c.uid ? ", " + c.uid : "") : state.name,
+      funds: co ? "" : state.funds,
+      beneficial_owner: !co && state.funds === "On behalf of someone else" ? $("f-bo").value.trim() : "",
       source_of_funds: state.source + (state.source === "Other" ? ": " + $("f-other").value.trim() : ""),
       pep: state.pep + (state.pep === "Yes" ? ": " + $("f-pep").value.trim() : ""),
       identity_check_started: state.idStarted ? "Yes" : "No",
-      terms_accepted: "Yes",
+      terms_accepted: co ? "Yes, on behalf of " + c.name : "Yes",
       terms_version: TERMS_VERSION,
       accepted_at: new Date().toISOString(),
       timezone: (Intl.DateTimeFormat().resolvedOptions().timeZone || ""),
