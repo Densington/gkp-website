@@ -4,7 +4,8 @@
 // without exposing GKP's Zefix API credentials in the browser.
 //
 //   GET /search?q=<name or UID>   -> [{ name, uid, legalForm, seat, status, ehraid }]
-//   GET /company/<CHE123456789>   -> { name, uid, legalForm, seat, status, ehraid, address }
+//   GET /company/<CHE123456789>   -> { name, uid, legalForm, seat, status, ehraid,
+//                                     address: { street, houseNumber, postcode, town, country, careOf, addon, poBox } }
 //
 // Secrets (wrangler secret put):  ZEFIX_USER, ZEFIX_PASS
 // Vars (wrangler.toml):           ZEFIX_BASE, ALLOWED_ORIGINS
@@ -95,10 +96,17 @@ function short(c) {
 }
 
 function address(a) {
-  if (!a) return "";
-  const street = [a.street, a.houseNumber].filter(Boolean).join(" ");
-  const city = [a.swissZipCode, a.city || a.town].filter(Boolean).join(" ");
-  return [a.careOf ? `c/o ${a.careOf}` : "", street, a.addon, a.poBox, city].filter(Boolean).join(", ");
+  if (!a) return null;
+  return {
+    careOf: a.careOf || "",
+    street: a.street || "",
+    houseNumber: a.houseNumber || "",
+    addon: a.addon || "",
+    poBox: a.poBox || "",
+    postcode: a.swissZipCode ? String(a.swissZipCode) : "",
+    town: a.city || a.town || "",
+    country: "Switzerland",
+  };
 }
 
 function json(body, status, cors, maxAge) {

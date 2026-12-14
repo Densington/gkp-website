@@ -40,6 +40,6 @@ Push to `main`. The site rebuilds and the register search appears on the onboard
 |---|---|
 | `GET /search?q=Muster AG` | up to 8 active companies: name, UID, legal form, seat, status |
 | `GET /search?q=CHE-123.456.789` | the company with that UID |
-| `GET /company/CHE123456789` | the same plus the registered address |
+| `GET /company/CHE123456789` | the same plus the registered address, in parts (street, number, postcode, town) |
 
 Only requests from `globalkeypartners.com` are accepted (see `ALLOWED_ORIGINS`). Zefix covers Swiss companies only; foreign companies use the manual fields.
