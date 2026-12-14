@@ -1,0 +1,11 @@
+name = "gkp-zefix-proxy"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ZEFIX_BASE = "https://www.zefix.admin.ch/ZefixPublicREST/api/v1"
+ALLOWED_ORIGINS = "https://globalkeypartners.com,https://www.globalkeypartners.com"
+
+# Secrets, set once with:
+#   npx wrangler secret put ZEFIX_USER
+#   npx wrangler secret put ZEFIX_PASS
