@@ -38,6 +38,9 @@
     .q { font-weight:600; }
     .pair { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
     .chips { display:flex; flex-wrap:wrap; gap:8px; }
+    .tiles { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
+    .tiles .opt { min-height:52px; border-radius:10px; font-size:15px; padding:0 14px; }
+    .tiles .opt:last-child:nth-child(odd) { grid-column:1 / -1; }
     .opt { min-height:44px; padding:0 16px; border-radius:999px; border:1.5px solid var(--navy); background:#fff; color:var(--navy); font-weight:500; font-size:14px; }
     .opt.big { min-height:56px; border-radius:10px; font-size:15px; }
     .opt[aria-pressed="true"] { background:var(--navy); color:var(--paper); }
@@ -206,14 +209,14 @@
 
         <section>
           <div class="q" id="source-q">Where do they mainly come from?</div>
-          <div class="chips" data-group="source" id="source-person">
+          <div class="tiles" data-group="source" id="source-person">
             <button type="button" class="opt" data-value="Business sale" aria-pressed="false">Business sale</button>
             <button type="button" class="opt" data-value="Investments" aria-pressed="false">Investments</button>
             <button type="button" class="opt" data-value="Inheritance" aria-pressed="false">Inheritance</button>
             <button type="button" class="opt" data-value="Salary and bonus" aria-pressed="false">Salary and bonus</button>
             <button type="button" class="opt" data-value="Other" aria-pressed="false">Other</button>
           </div>
-          <div class="chips" data-group="source" id="source-company" hidden>
+          <div class="tiles" data-group="source" id="source-company" hidden>
             <button type="button" class="opt" data-value="Operating business" aria-pressed="false">Operating business</button>
             <button type="button" class="opt" data-value="Founders and shareholders" aria-pressed="false">Founders and shareholders</button>
             <button type="button" class="opt" data-value="Outside investors" aria-pressed="false">Outside investors</button>
