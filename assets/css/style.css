@@ -335,6 +335,15 @@ em { font-style: italic; }
   position: relative;
   z-index: 1;
 }
+/* Photo on the right, fading into the navy, so the text on the left never
+   runs across the subject. Phones keep the full-width photo. */
+@media (min-width: 900px) {
+  .hero--img-right::before {
+    left: 38%;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 38%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 38%);
+  }
+}
 .hero-bg {
   position: absolute;
   inset: 0;
